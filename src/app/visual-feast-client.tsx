@@ -56,11 +56,6 @@ export function VisualFeastClient({ effects }: Props) {
   }, [effects]);
 
   useEffect(() => {
-    if (!autoPerf) return;
-    setPerfLevel((prev) => (prev === 'low' ? prev : 'high'));
-  }, [autoPerf]);
-
-  useEffect(() => {
     const m = window.matchMedia('(prefers-reduced-motion: reduce)');
     const apply = () => {
       if (m.matches) {
