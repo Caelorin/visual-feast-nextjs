@@ -1,9 +1,10 @@
 'use client';
 
 import { EffectItem } from '@/types/effect';
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-type Props = { effects: EffectItem[] };
+type Props = { effects: EffectItem[]; initialEffectId?: string };
 
 type PerfLevel = 'low' | 'medium' | 'high';
 
@@ -28,8 +29,14 @@ function fmtLevel(level: PerfLevel) {
   return level === 'low' ? '低' : level === 'medium' ? '中' : '高';
 }
 
-export function VisualFeastClient({ effects }: Props) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+export function VisualFeastClient({ effects, initialEffectId }: Props) {
+  const initialIndex = useMemo(() => {
+    if (!initialEffectId) return 0;
+    const idx = effects.findIndex((e) => e.id === initialEffectId);
+    return idx >= 0 ? idx : 0;
+  }, [effects, initialEffectId]);
+
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [playing, setPlaying] = useState(true);
   const [perfLevel, setPerfLevel] = useState<PerfLevel>('high');
   const [autoPerf, setAutoPerf] = useState(true);
@@ -56,9 +63,8 @@ export function VisualFeastClient({ effects }: Props) {
   }, [effects]);
 
   useEffect(() => {
-    if (!autoPerf) return;
-    setPerfLevel((prev) => (prev === 'low' ? prev : 'high'));
-  }, [autoPerf]);
+    setCurrentIndex(initialIndex);
+  }, [initialIndex]);
 
   useEffect(() => {
     const m = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -280,7 +286,18 @@ export function VisualFeastClient({ effects }: Props) {
           <button className={perfLevel === 'low' ? 'active' : ''} onClick={() => { setAutoPerf(false); setPerfLevel('low'); }}>低</button>
           <button className={perfLevel === 'medium' ? 'active' : ''} onClick={() => { setAutoPerf(false); setPerfLevel('medium'); }}>中</button>
           <button className={perfLevel === 'high' ? 'active' : ''} onClick={() => { setAutoPerf(false); setPerfLevel('high'); }}>高</button>
-          <button className={autoPerf ? 'active auto' : 'auto'} onClick={() => setAutoPerf((v) => !v)}>{autoPerf ? '自动降级中' : '启用自动降级'}</button>
+          <button
+            className={autoPerf ? 'active auto' : 'auto'}
+            onClick={() => {
+              setAutoPerf((v) => {
+                const next = !v;
+                if (next) setPerfLevel('high');
+                return next;
+              });
+            }}
+          >
+            {autoPerf ? '自动降级中' : '启用自动降级'}
+          </button>
         </div>
       </section>
 
@@ -309,6 +326,7 @@ export function VisualFeastClient({ effects }: Props) {
 
         <aside className="vf-panel">
           <h2>参数面板</h2>
+          <Link className="vf-play-link" href={`/effects/${current.id}`}>进入特效播放页 ↗</Link>
           <ul>
             <li>速度 Speed: <b>{current.config.speed.toFixed(2)}</b></li>
             <li>密度 Density: <b>{current.config.density.toFixed(2)}</b></li>

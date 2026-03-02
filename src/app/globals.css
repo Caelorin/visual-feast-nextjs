@@ -112,6 +112,8 @@ body {
 .vf-now { margin-top: 10px; color: #9fe7ff; font-weight: 600; font-size: 14px; }
 
 .vf-panel { padding: 14px; }
+.vf-play-link { display: inline-block; margin: 2px 0 12px; color: #9fe7ff; text-decoration: none; font-size: 13px; }
+.vf-play-link:hover { text-decoration: underline; }
 .vf-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .vf-panel li { font-size: 14px; opacity: 0.9; }
 .vf-stats { margin-top: 14px; font-size: 13px; color: #98d6ff; }
